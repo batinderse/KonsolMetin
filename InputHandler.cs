@@ -1,0 +1,164 @@
+using System;
+
+namespace KonsolMetin
+{
+    public class InputHandler
+    {
+        private EditorCore _editor;
+        private FileManager _fileManager;
+        private Renderer _renderer;
+        private UndoStack _undoStack;
+        private SearchEngine _searchEngine;
+
+        public InputHandler(EditorCore editor, Renderer renderer, FileManager fileManager, UndoStack undoStack, SearchEngine searchEngine)
+        {
+            _editor = editor;
+            _renderer = renderer;
+            _fileManager = fileManager;
+            _undoStack = undoStack;
+            _searchEngine = searchEngine;
+        }
+
+        public bool HandleInput()
+        {
+            if (!Console.KeyAvailable) return true;
+
+            var keyInfo = Console.ReadKey(true);
+            
+            if (keyInfo.Key == ConsoleKey.Escape)
+            {
+                if (_searchEngine.Matches.Count > 0)
+                {
+                    _searchEngine.Search("");
+                    _renderer.RenderAll();
+                    return true;
+                }
+                
+                if (_editor.IsDirty)
+                {
+                    string ans = _renderer.Prompt("Kaydetmek ister misiniz? (y: Evet / n: Hayır / c: Iptal):");
+                    if (ans != null && (ans.Equals("y", StringComparison.OrdinalIgnoreCase) || ans.Equals("Y")))
+                    {
+                        _fileManager.Save(_editor);
+                        return false;
+                    }
+                    else if (ans != null && (ans.Equals("n", StringComparison.OrdinalIgnoreCase) || ans.Equals("N")))
+                    {
+                        return false;
+                    }
+                    else
+                    {
+                        _renderer.RenderAll();
+                        return true;
+                    }
+                }
+                return false;
+            }
+            
+            bool isMutation = false;
+            if (keyInfo.Modifiers.HasFlag(ConsoleModifiers.Control) && 
+                (keyInfo.Key == ConsoleKey.X || keyInfo.Key == ConsoleKey.V || keyInfo.Key == ConsoleKey.Backspace))
+                isMutation = true;
+            else if (!keyInfo.Modifiers.HasFlag(ConsoleModifiers.Control) && 
+                (keyInfo.Key == ConsoleKey.Backspace || keyInfo.Key == ConsoleKey.Delete || 
+                 keyInfo.Key == ConsoleKey.Enter || keyInfo.Key == ConsoleKey.Tab || !char.IsControl(keyInfo.KeyChar)))
+                isMutation = true;
+                
+            if (isMutation)
+            {
+                _undoStack.Snapshot();
+                _editor.IsDirty = true;
+            }
+            
+            if (keyInfo.Modifiers.HasFlag(ConsoleModifiers.Control))
+            {
+                if (keyInfo.Key == ConsoleKey.O) _fileManager.Open(_editor);
+                else if (keyInfo.Key == ConsoleKey.S)
+                {
+                    if (keyInfo.Modifiers.HasFlag(ConsoleModifiers.Shift)) _fileManager.SaveAs(_editor);
+                    else _fileManager.Save(_editor);
+                }
+                else if (keyInfo.Key == ConsoleKey.Z) _undoStack.Undo();
+                else if (keyInfo.Key == ConsoleKey.C) _editor.Copy();
+                else if (keyInfo.Key == ConsoleKey.X) _editor.Cut();
+                else if (keyInfo.Key == ConsoleKey.V) _editor.Paste();
+                else if (keyInfo.Key == ConsoleKey.F)
+                {
+                    string q = _renderer.Prompt("Bul (Aranacak Kelime):");
+                    if (!string.IsNullOrEmpty(q))
+                    {
+                        if (!_searchEngine.Search(q))
+                        {
+                            _renderer.Prompt("Bulunamadı. Devam etmek için bir tuşa basın...");
+                        }
+                    }
+                }
+                else if (keyInfo.Key == ConsoleKey.G)
+                {
+                    _searchEngine.HandleSearchNavigation();
+                }
+                else if (keyInfo.Key == ConsoleKey.H)
+                {
+                    string q = _renderer.Prompt("Değiştirilecek Metin:");
+                    if (!string.IsNullOrEmpty(q))
+                    {
+                        string r = _renderer.Prompt("Yeni Metin:");
+                        if (r != null)
+                        {
+                            _undoStack.Snapshot();
+                            int count = _searchEngine.ReplaceAll(q, r);
+                            _renderer.Prompt($"{count} eşleşme değiştirildi. Devam etmek için bir tuşa basın...");
+                        }
+                    }
+                }
+                else if (keyInfo.Key == ConsoleKey.Backspace) _editor.CtrlBackspace();
+                else if (keyInfo.Key == ConsoleKey.LeftArrow || keyInfo.Key == ConsoleKey.RightArrow || 
+                         keyInfo.Key == ConsoleKey.UpArrow || keyInfo.Key == ConsoleKey.DownArrow)
+                {
+                    bool isShift = keyInfo.Modifiers.HasFlag(ConsoleModifiers.Shift);
+                    _editor.StartSelection();
+                    
+                    if (isShift)
+                    {
+                        if (keyInfo.Key == ConsoleKey.LeftArrow) _editor.MoveCursorWordLeft();
+                        else if (keyInfo.Key == ConsoleKey.RightArrow) _editor.MoveCursorWordRight();
+                        else if (keyInfo.Key == ConsoleKey.UpArrow) _editor.MoveCursorUp();
+                        else if (keyInfo.Key == ConsoleKey.DownArrow) _editor.MoveCursorDown();
+                    }
+                    else
+                    {
+                        if (keyInfo.Key == ConsoleKey.LeftArrow) _editor.MoveCursorLeft();
+                        else if (keyInfo.Key == ConsoleKey.RightArrow) _editor.MoveCursorRight();
+                        else if (keyInfo.Key == ConsoleKey.UpArrow) _editor.MoveCursorUp();
+                        else if (keyInfo.Key == ConsoleKey.DownArrow) _editor.MoveCursorDown();
+                    }
+                }
+            }
+            else
+            {
+                if (keyInfo.Key == ConsoleKey.LeftArrow || keyInfo.Key == ConsoleKey.RightArrow || 
+                    keyInfo.Key == ConsoleKey.UpArrow || keyInfo.Key == ConsoleKey.DownArrow)
+                {
+                    _editor.ClearSelection();
+                    if (keyInfo.Key == ConsoleKey.LeftArrow) _editor.MoveCursorLeft();
+                    else if (keyInfo.Key == ConsoleKey.RightArrow) _editor.MoveCursorRight();
+                    else if (keyInfo.Key == ConsoleKey.UpArrow) _editor.MoveCursorUp();
+                    else if (keyInfo.Key == ConsoleKey.DownArrow) _editor.MoveCursorDown();
+                }
+                else if (keyInfo.Key == ConsoleKey.Backspace) _editor.Backspace();
+                else if (keyInfo.Key == ConsoleKey.Delete) _editor.Delete();
+                else if (keyInfo.Key == ConsoleKey.Enter) _editor.InsertNewLine();
+                else if (keyInfo.Key == ConsoleKey.Tab) _editor.InsertTab();
+                else if (!char.IsControl(keyInfo.KeyChar))
+                {
+                    _editor.InsertCharacter(keyInfo.KeyChar);
+                }
+            }
+
+            _renderer.RenderAll();
+            _renderer.ForceCursorVisible();
+
+            return true;
+        }
+    }
+}

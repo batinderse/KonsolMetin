@@ -1,0 +1,14 @@
+c:\Users\Yoga\Desktop\KonsolMetin\bin\Debug\net8.0\KonsolMetin.exe
+c:\Users\Yoga\Desktop\KonsolMetin\bin\Debug\net8.0\KonsolMetin.deps.json
+c:\Users\Yoga\Desktop\KonsolMetin\bin\Debug\net8.0\KonsolMetin.runtimeconfig.json
+c:\Users\Yoga\Desktop\KonsolMetin\bin\Debug\net8.0\KonsolMetin.dll
+c:\Users\Yoga\Desktop\KonsolMetin\bin\Debug\net8.0\KonsolMetin.pdb
+c:\Users\Yoga\Desktop\KonsolMetin\obj\Debug\net8.0\KonsolMetin.GeneratedMSBuildEditorConfig.editorconfig
+c:\Users\Yoga\Desktop\KonsolMetin\obj\Debug\net8.0\KonsolMetin.AssemblyInfoInputs.cache
+c:\Users\Yoga\Desktop\KonsolMetin\obj\Debug\net8.0\KonsolMetin.AssemblyInfo.cs
+c:\Users\Yoga\Desktop\KonsolMetin\obj\Debug\net8.0\KonsolMetin.csproj.CoreCompileInputs.cache
+c:\Users\Yoga\Desktop\KonsolMetin\obj\Debug\net8.0\KonsolMetin.dll
+c:\Users\Yoga\Desktop\KonsolMetin\obj\Debug\net8.0\refint\KonsolMetin.dll
+c:\Users\Yoga\Desktop\KonsolMetin\obj\Debug\net8.0\KonsolMetin.pdb
+c:\Users\Yoga\Desktop\KonsolMetin\obj\Debug\net8.0\KonsolMetin.genruntimeconfig.cache
+c:\Users\Yoga\Desktop\KonsolMetin\obj\Debug\net8.0\ref\KonsolMetin.dll
