@@ -69,6 +69,8 @@ namespace KonsolMetin
                 "[Farklı Kaydet (CTRL+SHIFT+S)]",
                 "[Ara (CTRL+F)]",
                 "[Git (CTRL+G)]",
+                "[Kopyala (CTRL+C)]",
+                "[Yapıştır (CTRL+B)]",
                 "[Değiştir (CTRL+H)]",
                 "[Çıkış (ESC)]"
             };
