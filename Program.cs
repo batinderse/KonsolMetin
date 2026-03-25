@@ -40,7 +40,7 @@ namespace KonsolMetin
             while (isRunning)
             {
                 isRunning = inputHandler.HandleInput();
-                Thread.Sleep(10); 
+                Thread.Sleep(1); //Gecikmeyi önlemek i�in azaltt�m.
             }
 
             renderer.Stop();

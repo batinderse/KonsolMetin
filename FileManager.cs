@@ -25,7 +25,7 @@ namespace KonsolMetin
             while (true)
             {
                 Console.Clear();
-                Console.BackgroundColor = ConsoleColor.DarkBlue;
+                Console.BackgroundColor = ConsoleColor.Red;
                 Console.ForegroundColor = ConsoleColor.White;
                 
                 string title = mode == "open" ? "Dosya Aç" : (mode == "save" ? "Dosya Kaydet" : "Dosya Farklı Kaydet");
