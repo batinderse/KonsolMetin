@@ -36,7 +36,7 @@ namespace KonsolMetin
                 
                 if (_editor.IsDirty)
                 {
-                    string ans = _renderer.Prompt("Kaydetmek ister misiniz? (y: Evet / n: Hayır / c: Iptal):");
+                    string ans = _renderer.PromptWithWarning("Kaydetmek ister misiniz? (y: Evet / n: Hayır / c: Iptal):");
                     if (ans != null && (ans.Equals("y", StringComparison.OrdinalIgnoreCase) || ans.Equals("Y")))
                     {
                         _fileManager.Save(_editor);
@@ -84,7 +84,7 @@ namespace KonsolMetin
                 else if (keyInfo.Key == ConsoleKey.B) _editor.Paste();
                 else if (keyInfo.Key == ConsoleKey.F)
                 {
-                    string q = _renderer.Prompt("Bul (Aranacak Kelime):");
+                    string q = _renderer.PromptWithInput("Bul (Aranacak Kelime):");
                     if (!string.IsNullOrEmpty(q))
                     {
                         if (!_searchEngine.Search(q))
@@ -99,15 +99,15 @@ namespace KonsolMetin
                 }
                 else if (keyInfo.Key == ConsoleKey.H)
                 {
-                    string q = _renderer.Prompt("Değiştirilecek Metin:");
+                    string q = _renderer.PromptWithInput("Değiştirilecek Metin:");
                     if (!string.IsNullOrEmpty(q))
                     {
-                        string r = _renderer.Prompt("Yeni Metin:");
+                        string r = _renderer.PromptWithInput("Yeni Metin:");
                         if (r != null)
                         {
                             _undoStack.Snapshot();
                             int count = _searchEngine.ReplaceAll(q, r);
-                            _renderer.Prompt($"{count} eşleşme değiştirildi. Devam etmek için bir tuşa basın...");
+                            _renderer.PromptWithWarning($"{count} eşleşme değiştirilecek. Devam etmek için bir tuşa basın...");
                         }
                     }
                 }

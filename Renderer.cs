@@ -306,8 +306,20 @@ namespace KonsolMetin
         {
             RenderAll();
         }
-
         public string Prompt(string msg)
+        {
+            return PromptBase(msg, ConsoleColor.DarkCyan, ConsoleColor.White);
+        }
+
+        public string PromptWithWarning(string msg)
+        {
+            return PromptBase(msg, ConsoleColor.Red,ConsoleColor.White);
+        }
+        public string PromptWithInput(string msg)
+        {
+            return PromptBase(msg, ConsoleColor.Yellow,ConsoleColor.Black);
+        }
+        public string PromptBase(string msg, ConsoleColor bgColor, ConsoleColor ftColor)
         {
             string userInput = "";
             while (true)
@@ -318,8 +330,8 @@ namespace KonsolMetin
                     if (top >= 0)
                     {
                         Console.SetCursorPosition(0, top);
-                        Console.BackgroundColor = ConsoleColor.DarkCyan;
-                        Console.ForegroundColor = ConsoleColor.White;
+                        Console.BackgroundColor = bgColor;
+                        Console.ForegroundColor = ftColor;
                         string display = msg + " " + userInput;
                         if (Console.WindowWidth > 0)
                         {
@@ -331,6 +343,7 @@ namespace KonsolMetin
                         Console.CursorVisible = true;
                     }
                 }
+
                 
                 var key = Console.ReadKey(true);
                 

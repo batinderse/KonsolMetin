@@ -25,7 +25,7 @@ namespace KonsolMetin
             while (true)
             {
                 Console.Clear();
-                Console.BackgroundColor = ConsoleColor.Red;
+                Console.BackgroundColor = ConsoleColor.Darkred;
                 Console.ForegroundColor = ConsoleColor.White;
                 
                 string title = mode == "open" ? "Dosya Aç" : (mode == "save" ? "Dosya Kaydet" : "Dosya Farklı Kaydet");
@@ -85,8 +85,10 @@ namespace KonsolMetin
 
                 Console.SetCursorPosition(0, Console.WindowHeight - 3);
                 Console.WriteLine(new string('-', Console.WindowWidth));
+                Console.BackgroundColor = ConsoleColor.DarkRed;
                 Console.Write("Dosya adı: " + fileNameInput);
-                
+                Console.ResetColor();
+
                 if (!string.IsNullOrEmpty(errorMessage))
                 {
                     Console.SetCursorPosition(0, Console.WindowHeight - 1);
