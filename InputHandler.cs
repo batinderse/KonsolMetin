@@ -57,7 +57,7 @@ namespace KonsolMetin
             
             bool isMutation = false;
             if (keyInfo.Modifiers.HasFlag(ConsoleModifiers.Control) && 
-                (keyInfo.Key == ConsoleKey.X || keyInfo.Key == ConsoleKey.V || keyInfo.Key == ConsoleKey.Backspace))
+                (keyInfo.Key == ConsoleKey.X || keyInfo.Key == ConsoleKey.B || keyInfo.Key == ConsoleKey.Backspace))
                 isMutation = true;
             else if (!keyInfo.Modifiers.HasFlag(ConsoleModifiers.Control) && 
                 (keyInfo.Key == ConsoleKey.Backspace || keyInfo.Key == ConsoleKey.Delete || 
@@ -81,7 +81,7 @@ namespace KonsolMetin
                 else if (keyInfo.Key == ConsoleKey.Z) _undoStack.Undo();
                 else if (keyInfo.Key == ConsoleKey.C) _editor.Copy();
                 else if (keyInfo.Key == ConsoleKey.X) _editor.Cut();
-                else if (keyInfo.Key == ConsoleKey.V) _editor.Paste();
+                else if (keyInfo.Key == ConsoleKey.B) _editor.Paste();
                 else if (keyInfo.Key == ConsoleKey.F)
                 {
                     string q = _renderer.Prompt("Bul (Aranacak Kelime):");
