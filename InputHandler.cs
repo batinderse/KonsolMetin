@@ -89,7 +89,7 @@ namespace KonsolMetin
                     {
                         if (!_searchEngine.Search(q))
                         {
-                            _renderer.Prompt("Bulunamadı. Devam etmek için bir tuşa basın...");
+                            _renderer.PromptWithWarning("Bulunamadı. Devam etmek için bir tuşa basın...");
                         }
                     }
                 }
