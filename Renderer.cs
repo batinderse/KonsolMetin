@@ -65,8 +65,8 @@ namespace KonsolMetin
             var items = new System.Collections.Generic.List<string>
             {
                 "[Aç (CTRL+O)]",
-                "[Kaydet (CTRL+S)]",
-                "[Farklı Kaydet (CTRL+SHIFT+S)]",
+                "[Kaydet (CTRL+A)]",
+                "[Farklı Kaydet (CTRL+ALT+S)]",
                 "[Ara (CTRL+F)]",
                 "[Git (CTRL+G)]",
                 "[Kopyala (CTRL+C)]",

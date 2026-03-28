@@ -73,9 +73,9 @@ namespace KonsolMetin
             if (keyInfo.Modifiers.HasFlag(ConsoleModifiers.Control))
             {
                 if (keyInfo.Key == ConsoleKey.O) _fileManager.Open(_editor);
-                else if (keyInfo.Key == ConsoleKey.S)
+                else if (keyInfo.Key == ConsoleKey.A)
                 {
-                    if (keyInfo.Modifiers.HasFlag(ConsoleModifiers.Shift)) _fileManager.SaveAs(_editor);
+                    if (keyInfo.Modifiers.HasFlag(ConsoleModifiers.Alt)) _fileManager.SaveAs(_editor);
                     else _fileManager.Save(_editor);
                 }
                 else if (keyInfo.Key == ConsoleKey.Z) _undoStack.Undo();
