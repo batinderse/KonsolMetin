@@ -7,20 +7,53 @@ namespace KonsolMetin
 {
     public class FileManager
     {
-        public string CurrentFilePath { get; private set; }
-        public Renderer AppRenderer { get; set; }
+        public string? CurrentFilePath { get; private set; }
+        public Renderer? AppRenderer { get; set; }
 
         public FileManager()
         {
             CurrentFilePath = null;
         }
 
-        public string OpenFileDialog(string mode)
+        public bool IsFileManagerOpen { get; set; } = false;
+
+        public string? OpenFileDialog(string mode, EditorCore editor)
         {
+            Console.SetCursorPosition(0, Console.WindowHeight - 1);
+            Console.Write($"OpenFileDialog çağrıldı: {mode}, path={CurrentFilePath}");
+            Console.ReadKey(true);
+            
+            if (mode == "save" && CurrentFilePath != null)
+            {
+                return CurrentFilePath;
+            }
+            
+            return ShowFileManager(mode);
+               private List<string> GetEntries(string directory)
+        {
+            var result = new List<string>();
+            try
+            {
+                foreach (var d in Directory.GetDirectories(directory))
+                    result.Add("[KLASÖR] " + Path.GetFileName(d));
+                
+                foreach (var f in Directory.GetFiles(directory))
+                    result.Add("[DOSYA] " + Path.GetFileName(f));
+            }
+            catch { }
+            return result;
+        }
+
+        public string? ShowFileManager(string mode)
+        {
+            IsFileManagerOpen = true;
+
             string currentPath = Directory.GetCurrentDirectory();
             int selectedIndex = 0;
             string fileNameInput = "";
             string errorMessage = "";
+
+            List<string> entries = GetEntries(currentPath);
 
             while (true)
             {
@@ -29,28 +62,13 @@ namespace KonsolMetin
                 Console.ForegroundColor = ConsoleColor.White;
                 
                 string title = mode == "open" ? "Dosya Aç" : (mode == "save" ? "Dosya Kaydet" : "Dosya Farklı Kaydet");
-                string header = $"=== {title} === [YÖN: Gezin, SAĞ/ENTER: Klasöre Gir, SOL: Üst Dizin, ESC: İptal]";
+                string header = $"=== {title} === [YÖN: Gezin, SAĞ/ENTER: Seç/Gir, SOL: Üst Dizin, ESC: İptal]";
                 if (header.Length > Console.WindowWidth) header = header.Substring(0, Console.WindowWidth);
                 Console.WriteLine(header.PadRight(Console.WindowWidth));
                 Console.ResetColor();
                 Console.WriteLine($"Dizin: {currentPath}\n");
 
-                List<string> items = new List<string>();
-                try
-                {
-                    items.AddRange(Directory.GetDirectories(currentPath));
-                    items.AddRange(Directory.GetFiles(currentPath));
-                }
-                catch (UnauthorizedAccessException)
-                {
-                    if (string.IsNullOrEmpty(errorMessage)) errorMessage = "Erişim reddedildi.";
-                }
-                catch (Exception ex)
-                {
-                    if (string.IsNullOrEmpty(errorMessage)) errorMessage = $"Hata: {ex.Message}";
-                }
-
-                if (items.Count == 0)
+                if (entries.Count == 0)
                 {
                     Console.WriteLine("(Boş Dizin)");
                 }
@@ -58,8 +76,8 @@ namespace KonsolMetin
                 int maxLines = Console.WindowHeight - 8;
                 if (maxLines < 5) maxLines = 5;
                 int startView = Math.Max(0, selectedIndex - maxLines / 2);
-                startView = Math.Max(0, Math.Min(startView, Math.Max(0, items.Count - maxLines)));
-                int endView = Math.Min(items.Count, startView + maxLines);
+                startView = Math.Max(0, Math.Min(startView, Math.Max(0, entries.Count - maxLines)));
+                int endView = Math.Min(entries.Count, startView + maxLines);
 
                 for (int i = startView; i < endView; i++)
                 {
@@ -69,16 +87,10 @@ namespace KonsolMetin
                         Console.ForegroundColor = ConsoleColor.Black;
                     }
 
-                    string displayName = "";
-                    bool isDir = Directory.Exists(items[i]);
-                    string rawName = Path.GetFileName(items[i]);
-                    
-                    if (isDir) displayName = "[KLASÖR] " + rawName;
-                    else displayName = rawName;
-
+                    string displayName = entries[i];
                     if (displayName.Length > 30) displayName = displayName.Substring(0, 27) + "...";
-
                     if (displayName.Length >= Console.WindowWidth) displayName = displayName.Substring(0, Console.WindowWidth - 1);
+                    
                     Console.WriteLine(displayName);
                     Console.ResetColor();
                 }
@@ -101,86 +113,94 @@ namespace KonsolMetin
 
                 if (key.Key == ConsoleKey.Escape)
                 {
+                    IsFileManagerOpen = false;
                     AppRenderer?.Redraw();
                     return null;
                 }
                 else if (key.Key == ConsoleKey.UpArrow)
                 {
-                    if (items.Count > 0)
+                    if (entries.Count > 0)
                     {
                         selectedIndex = Math.Max(0, selectedIndex - 1);
-                        var item = items[selectedIndex];
-                        if (!Directory.Exists(item)) fileNameInput = Path.GetFileName(item);
-                        else fileNameInput = "";
                     }
                 }
                 else if (key.Key == ConsoleKey.DownArrow)
                 {
-                    if (items.Count > 0)
+                    if (entries.Count > 0)
                     {
-                        selectedIndex = Math.Min(items.Count - 1, selectedIndex + 1);
-                        var item = items[selectedIndex];
-                        if (!Directory.Exists(item)) fileNameInput = Path.GetFileName(item);
-                        else fileNameInput = "";
+                        selectedIndex = Math.Min(entries.Count - 1, selectedIndex + 1);
                     }
                 }
                 else if (key.Key == ConsoleKey.LeftArrow)
                 {
-                    var parent = Directory.GetParent(currentPath);
+                    DirectoryInfo? parent = Directory.GetParent(currentPath);
                     if (parent != null)
                     {
                         currentPath = parent.FullName;
                         selectedIndex = 0;
                         fileNameInput = "";
+                        entries = GetEntries(currentPath);
                     }
                 }
-                else if (key.Key == ConsoleKey.RightArrow)
+                else if (key.Key == ConsoleKey.RightArrow || key.Key == ConsoleKey.Enter)
                 {
-                    if (items.Count > 0 && selectedIndex >= 0 && selectedIndex < items.Count)
+                    if (entries.Count > 0 && selectedIndex >= 0 && selectedIndex < entries.Count)
                     {
-                        string selected = items[selectedIndex];
-                        if (Directory.Exists(selected))
+                        string selected = entries[selectedIndex];
+                        bool isDir = selected.StartsWith("[KLASÖR]");
+                        string name = selected.Replace("[KLASÖR] ", "").Replace("[DOSYA] ", "").Trim();
+                        string fullPath = Path.Combine(currentPath, name);
+                        
+                        if (isDir && Directory.Exists(fullPath))
                         {
-                            currentPath = selected;
+                            currentPath = fullPath;
                             selectedIndex = 0;
                             fileNameInput = "";
-                        }
-                    }
-                }
-                else if (key.Key == ConsoleKey.Enter)
-                {
-                    if (items.Count > 0 && selectedIndex >= 0 && selectedIndex < items.Count && Directory.Exists(items[selectedIndex]) && string.IsNullOrEmpty(fileNameInput))
-                    {
-                        currentPath = items[selectedIndex];
-                        selectedIndex = 0;
-                        fileNameInput = "";
-                        continue;
-                    }
-
-                    if (string.IsNullOrWhiteSpace(fileNameInput))
-                    {
-                        errorMessage = "Dosya adı boş olamaz!";
-                        continue;
-                    }
-
-                    string fullPath = Path.Combine(currentPath, fileNameInput);
-
-                    if (!Path.HasExtension(fullPath))
-                    {
-                        fullPath += ".txt";
-                    }
-
-                    if (mode == "open")
-                    {
-                        if (!File.Exists(fullPath))
-                        {
-                            errorMessage = "Dosya bulunamadı!";
+                            entries = GetEntries(currentPath);
                             continue;
+                        }
+                        else if (!isDir && File.Exists(fullPath))
+                        {
+                            if (key.Key == ConsoleKey.RightArrow)
+                            {
+                                fileNameInput = name;
+                                continue;
+                            }
+                            else if (key.Key == ConsoleKey.Enter)
+                            {
+                                fileNameInput = name; // Enter ile de seçmiş oluruz ve işleme devam eder
+                            }
                         }
                     }
                     
-                    AppRenderer?.Redraw();
-                    return fullPath;
+                    if (key.Key == ConsoleKey.Enter)
+                    {
+                        if (string.IsNullOrWhiteSpace(fileNameInput))
+                        {
+                            errorMessage = "Dosya adı boş olamaz!";
+                            continue;
+                        }
+
+                        if (!Path.HasExtension(fileNameInput))
+                        {
+                            fileNameInput += ".txt";
+                        }
+                        
+                        string finalPath = Path.Combine(currentPath, fileNameInput);
+
+                        if (mode == "open")
+                        {
+                            if (!File.Exists(finalPath))
+                            {
+                                errorMessage = "Dosya bulunamadı!";
+                                continue;
+                            }
+                        }
+                        
+                        IsFileManagerOpen = false;
+                        AppRenderer?.Redraw();
+                        return finalPath;
+                    }
                 }
                 else if (key.Key == ConsoleKey.Backspace)
                 {
@@ -223,53 +243,64 @@ namespace KonsolMetin
 
         public void Open(EditorCore editor)
         {
-            string path = OpenFileDialog("open");
-            if (!string.IsNullOrEmpty(path))
+            string? path = OpenFileDialog("open", editor);
+            if (path == null) return;
+            
+            if (!File.Exists(path))
             {
-                CurrentFilePath = path;
-                string content = LoadFile(path);
-                
-                string[] array = content.Replace("\r", "").Split('\n');
-                editor.Lines.Clear();
-                if (array.Length == 0) editor.Lines.Add("");
-                else editor.Lines.AddRange(array);
-                
-                editor.CursorX = 0;
-                editor.CursorY = 0;
-                editor.ScrollX = 0;
-                editor.ScrollY = 0;
-                editor.IsDirty = false;
-                editor.ClearSelection();
+                AppRenderer?.Prompt("Dosya bulunamadı! Devam etmek için Enter'a basın...");
+                AppRenderer?.Redraw();
+                return;
             }
+            
+            editor.Lines = new List<string>(File.ReadAllLines(path, Encoding.UTF8));
+            if (editor.Lines.Count == 0) editor.Lines.Add("");
+            
+            CurrentFilePath = path;
+            editor.CursorY = 0;
+            editor.CursorX = 0;
+            editor.ScrollY = 0;
+            editor.ScrollX = 0;
+            editor.IsDirty = false;
+            editor.ClearSelection();
+            
             AppRenderer?.Redraw();
         }
 
         public void Save(EditorCore editor)
         {
-            if (string.IsNullOrEmpty(CurrentFilePath))
+            string? path = OpenFileDialog("save", editor);
+            if (path == null) return; // ESC ile iptal
+            CurrentFilePath = path;
+            
+            try
             {
-                SaveAs(editor);
-            }
-            else
-            {
-                string content = string.Join("\n", editor.Lines);
-                SaveFile(CurrentFilePath, content);
+                File.WriteAllLines(CurrentFilePath, editor.Lines, Encoding.UTF8);
                 editor.IsDirty = false;
                 AppRenderer?.Redraw();
+            }
+            catch (Exception ex)
+            {
+                AppRenderer?.Prompt("Kaydetme hatası: " + ex.Message);
             }
         }
 
         public void SaveAs(EditorCore editor)
         {
-            string path = OpenFileDialog("saveas");
-            if (!string.IsNullOrEmpty(path))
+            string? path = OpenFileDialog("saveas", editor);
+            if (path == null) return;
+            
+            CurrentFilePath = path;
+            try
             {
-                CurrentFilePath = path;
-                string content = string.Join("\n", editor.Lines);
-                SaveFile(CurrentFilePath, content);
+                File.WriteAllLines(CurrentFilePath, editor.Lines, Encoding.UTF8);
                 editor.IsDirty = false;
+                AppRenderer?.Redraw();
             }
-            AppRenderer?.Redraw();
+            catch (Exception ex)
+            {
+                AppRenderer?.Prompt("Kaydetme hatası: " + ex.Message);
+            }
         }
     }
 }

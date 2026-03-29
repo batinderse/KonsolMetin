@@ -7,7 +7,7 @@ namespace KonsolMetin
     {
         private EditorCore _editor;
         private FileManager _fileManager;
-        public SearchEngine SearchEngine { get; set; }
+        public SearchEngine? SearchEngine { get; set; } = null;
         private Timer _cursorTimer;
         private bool _cursorVisible = true;
         private object _renderLock = new object();
@@ -111,6 +111,11 @@ namespace KonsolMetin
         {
             int top = Console.WindowHeight - 1;
             if (top < 0) return;
+            
+            string name = _fileManager.CurrentFilePath == null ? "Yeni Dosya" : System.IO.Path.GetFileName(_fileManager.CurrentFilePath);
+            string titleModified = _editor.IsDirty ? " *" : "";
+            Console.Title = $"Mini Notepad++ — {name}{titleModified}";
+
             Console.SetCursorPosition(0, top);
             Console.BackgroundColor = ConsoleColor.DarkCyan;
             Console.ForegroundColor = ConsoleColor.White;
@@ -283,6 +288,8 @@ namespace KonsolMetin
             lock (_renderLock)
             {
                 if (_isShuttingDown) return;
+                if (_fileManager != null && _fileManager.IsFileManagerOpen) return;
+                
                 _cursorVisible = !_cursorVisible;
                 DrawSimulatedCursor();
             }

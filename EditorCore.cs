@@ -5,9 +5,11 @@ namespace KonsolMetin
 {
     public class EditorCore
     {
-        public List<string> Lines { get; private set; }
+        public List<string> Lines { get; set; }
         public int CursorX { get; set; }
         public int CursorY { get; set; }
+
+        public Action? SaveState { get; set; }
 
         public int ScrollX { get; set; }
         public int ScrollY { get; set; }
@@ -104,14 +106,20 @@ namespace KonsolMetin
         public void Cut()
         {
             if (!IsSelecting) return;
+            SaveState?.Invoke();
             Copy();
             DeleteSelection();
+            IsDirty = true;
         }
 
         public void Paste()
         {
             if (string.IsNullOrEmpty(ClipboardData)) return;
+
+            SaveState?.Invoke();
+            
             if (IsSelecting) DeleteSelection();
+            IsDirty = true;
             
             string[] parts = ClipboardData.Replace("\r", "").Split('\n');
             if (parts.Length == 1)

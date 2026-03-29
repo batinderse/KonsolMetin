@@ -1,13 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "ibRSm3BSGj8=",
+  "dgSpecHash": "ynIzpeT7ew8=",
   "success": true,
   "projectFilePath": "C:\\Users\\Yoga\\Desktop\\KonsolMetin\\KonsolMetin.csproj",
-  "expectedPackageFiles": [
-    "C:\\Users\\Yoga\\.nuget\\packages\\microsoft.net.illink.tasks\\8.0.22\\microsoft.net.illink.tasks.8.0.22.nupkg.sha512",
-    "C:\\Users\\Yoga\\.nuget\\packages\\microsoft.netcore.app.runtime.win-x64\\8.0.22\\microsoft.netcore.app.runtime.win-x64.8.0.22.nupkg.sha512",
-    "C:\\Users\\Yoga\\.nuget\\packages\\microsoft.windowsdesktop.app.runtime.win-x64\\8.0.22\\microsoft.windowsdesktop.app.runtime.win-x64.8.0.22.nupkg.sha512",
-    "C:\\Users\\Yoga\\.nuget\\packages\\microsoft.aspnetcore.app.runtime.win-x64\\8.0.22\\microsoft.aspnetcore.app.runtime.win-x64.8.0.22.nupkg.sha512"
-  ],
+  "expectedPackageFiles": [],
   "logs": []
 }

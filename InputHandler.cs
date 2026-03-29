@@ -17,6 +17,7 @@ namespace KonsolMetin
             _fileManager = fileManager;
             _undoStack = undoStack;
             _searchEngine = searchEngine;
+            _editor.SaveState = _undoStack.Snapshot;
         }
 
         public bool HandleInput()
@@ -27,37 +28,64 @@ namespace KonsolMetin
             
             if (keyInfo.Key == ConsoleKey.Escape)
             {
-                if (_searchEngine.Matches.Count > 0)
+                // Katman 1 — Dosya yöneticisi:
+                // (Dosya yöneticisi senkron çalıştığı için ESC'yi kendi "while" döngüsünde yutup "null" döndürüyor, buraya hiç düşmez)
+
+                // Katman 2 — Arama modu:
+                if (!string.IsNullOrEmpty(_searchEngine.LastQuery) || _searchEngine.Matches.Count > 0)
                 {
-                    _searchEngine.Search("");
+                    _searchEngine.Search(""); // ClearHighlights işlevi görür
                     _renderer.RenderAll();
                     return true;
                 }
-                
+
+                // Katman 3 — Değiştirme modu:
+                // (CTRL+H, kendi Prompt döngüsünde ESC ile iptal olup buraya gelmeden kapanıyor)
+
+                // Katman 4 — Gezinme modu:
+                // (CTRL+G, HandleSearchNavigation kendi döngüsünde ESC ile bitiyor)
+
+                // Katman 5 — Hiçbir mod yoksa çıkış:
                 if (_editor.IsDirty)
                 {
-                    string ans = _renderer.Prompt("Kaydetmek ister misiniz? (y: Evet / n: Hayır / c: Iptal):");
-                    if (ans != null && (ans.Equals("y", StringComparison.OrdinalIgnoreCase) || ans.Equals("Y")))
+                    // Ekranın altında sor:
+                    int row = Console.WindowHeight - 1;
+                    Console.SetCursorPosition(0, row);
+                    Console.BackgroundColor = ConsoleColor.Red;
+                    Console.ForegroundColor = ConsoleColor.White;
+                    string askMsg = "Kaydetmek istiyor musunuz? (y/n): ";
+                    Console.Write(askMsg.PadRight(Console.WindowWidth).Substring(0, Console.WindowWidth));
+                    Console.SetCursorPosition(askMsg.Length, row);
+                    Console.ResetColor();
+
+                    var k = Console.ReadKey(true);
+                    
+                    if (k.KeyChar == 'y' || k.KeyChar == 'Y')
                     {
                         _fileManager.Save(_editor);
-                        return false;
+                        Environment.Exit(0);
                     }
-                    else if (ans != null && (ans.Equals("n", StringComparison.OrdinalIgnoreCase) || ans.Equals("N")))
+                    else if (k.KeyChar == 'n' || k.KeyChar == 'N')
                     {
-                        return false;
+                        Environment.Exit(0);
                     }
                     else
                     {
+                        // Başka tuş → iptal, editöre dön
                         _renderer.RenderAll();
                         return true;
                     }
+                }
+                else
+                {
+                    Environment.Exit(0);
                 }
                 return false;
             }
             
             bool isMutation = false;
             if (keyInfo.Modifiers.HasFlag(ConsoleModifiers.Control) && 
-                (keyInfo.Key == ConsoleKey.X || keyInfo.Key == ConsoleKey.V || keyInfo.Key == ConsoleKey.Backspace))
+                (keyInfo.Key == ConsoleKey.Backspace))
                 isMutation = true;
             else if (!keyInfo.Modifiers.HasFlag(ConsoleModifiers.Control) && 
                 (keyInfo.Key == ConsoleKey.Backspace || keyInfo.Key == ConsoleKey.Delete || 
@@ -73,10 +101,16 @@ namespace KonsolMetin
             if (keyInfo.Modifiers.HasFlag(ConsoleModifiers.Control))
             {
                 if (keyInfo.Key == ConsoleKey.O) _fileManager.Open(_editor);
-                else if (keyInfo.Key == ConsoleKey.S)
+                else if (keyInfo.Modifiers.HasFlag(ConsoleModifiers.Control) && keyInfo.Modifiers.HasFlag(ConsoleModifiers.Shift) && keyInfo.Key == ConsoleKey.S)
                 {
-                    if (keyInfo.Modifiers.HasFlag(ConsoleModifiers.Shift)) _fileManager.SaveAs(_editor);
-                    else _fileManager.Save(_editor);
+                    Console.SetCursorPosition(0, Console.WindowHeight - 1);
+                    Console.Write("CTRL+SHIFT+S ALINDI - DEVAM ICIN TUSA BASIN");
+                    Console.ReadKey(true);
+                    _fileManager.SaveAs(_editor);
+                }
+                else if (keyInfo.Modifiers.HasFlag(ConsoleModifiers.Control) && !keyInfo.Modifiers.HasFlag(ConsoleModifiers.Shift) && keyInfo.Key == ConsoleKey.S)
+                {
+                    _fileManager.Save(_editor);
                 }
                 else if (keyInfo.Key == ConsoleKey.Z) _undoStack.Undo();
                 else if (keyInfo.Key == ConsoleKey.C) _editor.Copy();

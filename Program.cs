@@ -19,8 +19,11 @@ namespace KonsolMetin
             if (Console.WindowWidth < 80)
                 Console.WindowWidth = 80;
 
-            Console.BufferHeight = Console.WindowHeight;
-            Console.BufferWidth = Console.WindowWidth;
+            if (OperatingSystem.IsWindows())
+            {
+                Console.BufferHeight = Console.WindowHeight;
+                Console.BufferWidth = Console.WindowWidth;
+            }
 
             Console.Clear();
 
