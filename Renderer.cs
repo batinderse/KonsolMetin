@@ -7,7 +7,7 @@ namespace KonsolMetin
     {
         private EditorCore _editor;
         private FileManager _fileManager;
-        public SearchEngine SearchEngine { get; set; }
+        public SearchEngine? SearchEngine { get; set; } = null;
         private Timer _cursorTimer;
         private bool _cursorVisible = true;
         private object _renderLock = new object();
@@ -65,8 +65,8 @@ namespace KonsolMetin
             var items = new System.Collections.Generic.List<string>
             {
                 "[Aç (CTRL+O)]",
-                "[Kaydet (CTRL+S)]",
-                "[Farklı Kaydet (CTRL+SHIFT+S)]",
+                "[Kaydet (CTRL+A)]",
+                "[Farklı Kaydet (CTRL+ALT+S)]",
                 "[Ara (CTRL+F)]",
                 "[Git (CTRL+G)]",
                 "[Kopyala (CTRL+C)]",
@@ -113,6 +113,11 @@ namespace KonsolMetin
         {
             int top = Console.WindowHeight - 1;
             if (top < 0) return;
+            
+            string name = _fileManager.CurrentFilePath == null ? "Yeni Dosya" : System.IO.Path.GetFileName(_fileManager.CurrentFilePath);
+            string titleModified = _editor.IsDirty ? " *" : "";
+            Console.Title = $"Mini Notepad++ — {name}{titleModified}";
+
             Console.SetCursorPosition(0, top);
             Console.BackgroundColor = ConsoleColor.DarkCyan;
             Console.ForegroundColor = ConsoleColor.White;
@@ -285,6 +290,8 @@ namespace KonsolMetin
             lock (_renderLock)
             {
                 if (_isShuttingDown) return;
+                if (_fileManager != null && _fileManager.IsFileManagerOpen) return;
+                
                 _cursorVisible = !_cursorVisible;
                 DrawSimulatedCursor();
             }
@@ -306,8 +313,20 @@ namespace KonsolMetin
         {
             RenderAll();
         }
-
         public string Prompt(string msg)
+        {
+            return PromptBase(msg, ConsoleColor.DarkCyan, ConsoleColor.White);
+        }
+
+        public string PromptWithWarning(string msg)
+        {
+            return PromptBase(msg, ConsoleColor.Red,ConsoleColor.White);
+        }
+        public string PromptWithInput(string msg)
+        {
+            return PromptBase(msg, ConsoleColor.Yellow,ConsoleColor.Black);
+        }
+        public string PromptBase(string msg, ConsoleColor bgColor, ConsoleColor ftColor)
         {
             string userInput = "";
             while (true)
@@ -318,8 +337,8 @@ namespace KonsolMetin
                     if (top >= 0)
                     {
                         Console.SetCursorPosition(0, top);
-                        Console.BackgroundColor = ConsoleColor.DarkCyan;
-                        Console.ForegroundColor = ConsoleColor.White;
+                        Console.BackgroundColor = bgColor;
+                        Console.ForegroundColor = ftColor;
                         string display = msg + " " + userInput;
                         if (Console.WindowWidth > 0)
                         {
@@ -331,6 +350,7 @@ namespace KonsolMetin
                         Console.CursorVisible = true;
                     }
                 }
+
                 
                 var key = Console.ReadKey(true);
                 

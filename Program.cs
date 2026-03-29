@@ -19,8 +19,11 @@ namespace KonsolMetin
             if (Console.WindowWidth < 80)
                 Console.WindowWidth = 80;
 
-            Console.BufferHeight = Console.WindowHeight;
-            Console.BufferWidth = Console.WindowWidth;
+            if (OperatingSystem.IsWindows())
+            {
+                Console.BufferHeight = Console.WindowHeight;
+                Console.BufferWidth = Console.WindowWidth;
+            }
 
             Console.Clear();
 
@@ -40,7 +43,7 @@ namespace KonsolMetin
             while (isRunning)
             {
                 isRunning = inputHandler.HandleInput();
-                Thread.Sleep(1); //Gecikmeyi önlemek i�in azaltt�m.
+                Thread.Sleep(1); 
             }
 
             renderer.Stop();

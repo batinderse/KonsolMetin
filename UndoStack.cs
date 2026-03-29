@@ -50,6 +50,7 @@ namespace KonsolMetin
                 _editor.CursorX = state.CursorX;
                 _editor.CursorY = state.CursorY;
                 _editor.ClearSelection();
+                _editor.IsDirty = true;
             }
         }
     }
