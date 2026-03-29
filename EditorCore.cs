@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 
 namespace KonsolMetin
 {
@@ -66,7 +67,7 @@ namespace KonsolMetin
                 string line = Lines[y];
                 int start = (y == bounds.startY) ? bounds.startX : 0;
                 int end = (y == bounds.endY) ? bounds.endX : line.Length;
-                
+
                 sb.Append(line.Substring(start, end - start));
                 if (y < bounds.endY) sb.AppendLine();
             }
@@ -77,7 +78,7 @@ namespace KonsolMetin
         {
             if (!IsSelecting) return;
             var bounds = GetSelectionBounds();
-            if (bounds.startY == -1 || (bounds.startY == bounds.endY && bounds.startX == bounds.endX)) 
+            if (bounds.startY == -1 || (bounds.startY == bounds.endY && bounds.startX == bounds.endX))
             {
                 ClearSelection();
                 return;
@@ -100,7 +101,10 @@ namespace KonsolMetin
         public void Copy()
         {
             string txt = GetSelectedText();
-            if (!string.IsNullOrEmpty(txt)) ClipboardData = txt;
+            if (!string.IsNullOrEmpty(txt))
+            {
+                ClipboardData = txt;
+            }
         }
 
         public void Cut()
@@ -114,13 +118,12 @@ namespace KonsolMetin
 
         public void Paste()
         {
-            if (string.IsNullOrEmpty(ClipboardData)) return;
-
-            SaveState?.Invoke();
-            
+            if (string.IsNullOrEmpty(ClipboardData))
+            {
+                return;
+            }
             if (IsSelecting) DeleteSelection();
-            IsDirty = true;
-            
+
             string[] parts = ClipboardData.Replace("\r", "").Split('\n');
             if (parts.Length == 1)
             {
@@ -132,14 +135,14 @@ namespace KonsolMetin
                 string curLine = Lines[CursorY];
                 string before = curLine.Substring(0, CursorX);
                 string after = curLine.Substring(CursorX);
-                
+
                 Lines[CursorY] = before + parts[0];
                 for (int i = 1; i < parts.Length - 1; i++)
                 {
                     Lines.Insert(CursorY + i, parts[i]);
                 }
                 Lines.Insert(CursorY + parts.Length - 1, parts[parts.Length - 1] + after);
-                
+
                 CursorY += parts.Length - 1;
                 CursorX = parts[parts.Length - 1].Length;
             }
@@ -152,7 +155,7 @@ namespace KonsolMetin
 
             string line = Lines[CursorY];
             if (CursorX > line.Length) CursorX = line.Length;
-            
+
             Lines[CursorY] = line.Insert(CursorX, c.ToString());
             CursorX++;
         }
@@ -164,7 +167,7 @@ namespace KonsolMetin
             string line = Lines[CursorY];
             string before = line.Substring(0, CursorX);
             string after = line.Substring(CursorX);
-            
+
             Lines[CursorY] = before;
             Lines.Insert(CursorY + 1, after);
             CursorY++;
@@ -222,7 +225,7 @@ namespace KonsolMetin
                 Lines.RemoveAt(CursorY + 1);
             }
         }
-        
+
         public void InsertTab()
         {
             InsertCharacter(' ');
@@ -230,7 +233,7 @@ namespace KonsolMetin
             InsertCharacter(' ');
             InsertCharacter(' ');
         }
-        
+
         public void MoveCursorLeft()
         {
             if (CursorX > 0) CursorX--;
@@ -274,7 +277,7 @@ namespace KonsolMetin
             while (CursorX < line.Length && line[CursorX] != ' ') CursorX++;
             if (CursorX < line.Length && line[CursorX] == ' ') CursorX++;
         }
-        
+
         public void MoveCursorUp()
         {
             if (CursorY > 0)

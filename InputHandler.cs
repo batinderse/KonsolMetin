@@ -48,19 +48,8 @@ namespace KonsolMetin
                 // Katman 5 — Hiçbir mod yoksa çıkış:
                 if (_editor.IsDirty)
                 {
-                    // Ekranın altında sor:
-                    int row = Console.WindowHeight - 1;
-                    Console.SetCursorPosition(0, row);
-                    Console.BackgroundColor = ConsoleColor.Red;
-                    Console.ForegroundColor = ConsoleColor.White;
-                    string askMsg = "Kaydetmek istiyor musunuz? (y/n): ";
-                    Console.Write(askMsg.PadRight(Console.WindowWidth).Substring(0, Console.WindowWidth));
-                    Console.SetCursorPosition(askMsg.Length, row);
-                    Console.ResetColor();
-
-                    var k = Console.ReadKey(true);
-                    
-                    if (k.KeyChar == 'y' || k.KeyChar == 'Y')
+                    string ans = _renderer.PromptWithWarning("Kaydetmek ister misiniz? (y: Evet / n: Hayır / c: Iptal):");
+                    if (ans != null && (ans.Equals("y", StringComparison.OrdinalIgnoreCase) || ans.Equals("Y")))
                     {
                         _fileManager.Save(_editor);
                         Environment.Exit(0);
@@ -85,7 +74,7 @@ namespace KonsolMetin
             
             bool isMutation = false;
             if (keyInfo.Modifiers.HasFlag(ConsoleModifiers.Control) && 
-                (keyInfo.Key == ConsoleKey.Backspace))
+                (keyInfo.Key == ConsoleKey.X || keyInfo.Key == ConsoleKey.B || keyInfo.Key == ConsoleKey.Backspace))
                 isMutation = true;
             else if (!keyInfo.Modifiers.HasFlag(ConsoleModifiers.Control) && 
                 (keyInfo.Key == ConsoleKey.Backspace || keyInfo.Key == ConsoleKey.Delete || 
@@ -101,29 +90,23 @@ namespace KonsolMetin
             if (keyInfo.Modifiers.HasFlag(ConsoleModifiers.Control))
             {
                 if (keyInfo.Key == ConsoleKey.O) _fileManager.Open(_editor);
-                else if (keyInfo.Modifiers.HasFlag(ConsoleModifiers.Control) && keyInfo.Modifiers.HasFlag(ConsoleModifiers.Shift) && keyInfo.Key == ConsoleKey.S)
+                else if (keyInfo.Key == ConsoleKey.A)
                 {
-                    Console.SetCursorPosition(0, Console.WindowHeight - 1);
-                    Console.Write("CTRL+SHIFT+S ALINDI - DEVAM ICIN TUSA BASIN");
-                    Console.ReadKey(true);
-                    _fileManager.SaveAs(_editor);
-                }
-                else if (keyInfo.Modifiers.HasFlag(ConsoleModifiers.Control) && !keyInfo.Modifiers.HasFlag(ConsoleModifiers.Shift) && keyInfo.Key == ConsoleKey.S)
-                {
-                    _fileManager.Save(_editor);
+                    if (keyInfo.Modifiers.HasFlag(ConsoleModifiers.Alt)) _fileManager.SaveAs(_editor);
+                    else _fileManager.Save(_editor);
                 }
                 else if (keyInfo.Key == ConsoleKey.Z) _undoStack.Undo();
                 else if (keyInfo.Key == ConsoleKey.C) _editor.Copy();
                 else if (keyInfo.Key == ConsoleKey.X) _editor.Cut();
-                else if (keyInfo.Key == ConsoleKey.V) _editor.Paste();
+                else if (keyInfo.Key == ConsoleKey.B) _editor.Paste();
                 else if (keyInfo.Key == ConsoleKey.F)
                 {
-                    string q = _renderer.Prompt("Bul (Aranacak Kelime):");
+                    string q = _renderer.PromptWithInput("Bul (Aranacak Kelime):");
                     if (!string.IsNullOrEmpty(q))
                     {
                         if (!_searchEngine.Search(q))
                         {
-                            _renderer.Prompt("Bulunamadı. Devam etmek için bir tuşa basın...");
+                            _renderer.PromptWithWarning("Bulunamadı. Devam etmek için bir tuşa basın...");
                         }
                     }
                 }
@@ -133,15 +116,15 @@ namespace KonsolMetin
                 }
                 else if (keyInfo.Key == ConsoleKey.H)
                 {
-                    string q = _renderer.Prompt("Değiştirilecek Metin:");
+                    string q = _renderer.PromptWithInput("Değiştirilecek Metin:");
                     if (!string.IsNullOrEmpty(q))
                     {
-                        string r = _renderer.Prompt("Yeni Metin:");
+                        string r = _renderer.PromptWithInput("Yeni Metin:");
                         if (r != null)
                         {
                             _undoStack.Snapshot();
                             int count = _searchEngine.ReplaceAll(q, r);
-                            _renderer.Prompt($"{count} eşleşme değiştirildi. Devam etmek için bir tuşa basın...");
+                            _renderer.PromptWithWarning($"{count} eşleşme değiştirilecek. Devam etmek için bir tuşa basın...");
                         }
                     }
                 }

@@ -43,7 +43,7 @@ namespace KonsolMetin
             while (isRunning)
             {
                 isRunning = inputHandler.HandleInput();
-                Thread.Sleep(10); 
+                Thread.Sleep(1); 
             }
 
             renderer.Stop();
