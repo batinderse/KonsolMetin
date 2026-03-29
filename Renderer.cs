@@ -66,7 +66,7 @@ namespace KonsolMetin
             {
                 "[Aç (CTRL+O)]",
                 "[Kaydet (CTRL+A)]",
-                "[Farklı Kaydet (CTRL+ALT+S)]",
+                "[Farklı Kaydet (CTRL+ALT+A)]",
                 "[Ara (CTRL+F)]",
                 "[Git (CTRL+G)]",
                 "[Kopyala (CTRL+C)]",
